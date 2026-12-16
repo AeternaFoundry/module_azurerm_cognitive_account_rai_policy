@@ -60,6 +60,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cognitive_account_rai_policies : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cognitive_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cognitive_account_rai_policies : (
         length(v.base_policy_name) > 0
       )
     ])
@@ -79,7 +87,7 @@ EOT
         alltrue([for item in v.content_filter : (contains(["Completion", "PostRun", "PostToolCall", "PreRun", "PreToolCall", "Prompt"], item.source))])
       )
     ])
-    error_message = "must be one of: Completion, PostRun, PostToolCall, PreRun, PreToolCall, Prompt"
+    error_message = "must be one of: \"Completion\", \"PostRun\", \"PostToolCall\", \"PreRun\", \"PreToolCall\", \"Prompt\""
   }
   validation {
     condition = alltrue([
@@ -87,7 +95,7 @@ EOT
         alltrue([for item in v.content_filter : (item.severity_threshold == null || (contains(["High", "Low", "Medium"], item.severity_threshold)))])
       )
     ])
-    error_message = "must be one of: High, Low, Medium"
+    error_message = "must be one of: \"High\", \"Low\", \"Medium\""
   }
   validation {
     condition = alltrue([
@@ -95,7 +103,7 @@ EOT
         v.mode == null || (contains(["Asynchronous_filter", "Blocking", "Default", "Deferred"], v.mode))
       )
     ])
-    error_message = "must be one of: Asynchronous_filter, Blocking, Default, Deferred"
+    error_message = "must be one of: \"Asynchronous_filter\", \"Blocking\", \"Default\", \"Deferred\""
   }
   validation {
     condition = alltrue([
@@ -105,6 +113,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
